@@ -1,222 +1,746 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nightshift Companion</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
-:root{--bg:#EAF0F6;--surface:#fff;--ink:#16233B;--muted:#5B6A82;--line:#CBD6E3;--amber:#C9821A;--amber-soft:#FBEBD0;--shift:#16233B;--danger:#B3261E;--danger-soft:#FBE4E2;--ok:#1F7A5A;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1726;--surface:#18233A;--ink:#E7EDF7;--muted:#9AA9C0;--line:#2B3A57;--amber:#F0B25A;--amber-soft:#3A2C14;--shift:#7F93B8;--danger:#FF8A80;--danger-soft:#3C1B19;--ok:#6FD3A8}}
-:root[data-theme="dark"]{--bg:#0F1726;--surface:#18233A;--ink:#E7EDF7;--muted:#9AA9C0;--line:#2B3A57;--amber:#F0B25A;--amber-soft:#3A2C14;--shift:#7F93B8;--danger:#FF8A80;--danger-soft:#3C1B19;--ok:#6FD3A8}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:20px 16px 96px}
-h1{font:700 26px/1.2 "Atkinson Hyperlegible","Segoe UI",sans-serif;margin:8px 0 4px}
-h2{font-size:18px;margin:24px 0 8px}
-p{margin:0 0 12px}.muted{color:var(--muted);font-size:14px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;padding:14px 4px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
-nav button[aria-selected="true"]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--amber)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
-label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
-input[type=time],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-.row{display:flex;gap:12px}.row>div{flex:1}
-button.primary{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
-button.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.tl{list-style:none;margin:0;padding:0}
-.tl li{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
-.tl li:first-child{border-top:0}.tl b{min-width:78px;font-variant-numeric:tabular-nums}
-.warn{background:var(--amber-soft);border-left:4px solid var(--amber);padding:10px 12px;border-radius:6px;margin:10px 0}
-.crisis{background:var(--danger-soft);border:2px solid var(--danger);border-radius:12px;padding:14px;margin:12px 0}
-.crisis a{color:var(--danger);font-weight:700}
-.scale{display:flex;gap:6px;flex-wrap:wrap}
-.scale label{margin:0;flex:1;min-width:58px}
-.scale input{position:absolute;opacity:0}
-.scale span{display:block;text-align:center;padding:9px 4px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--ink);cursor:pointer;background:var(--bg)}
-.scale input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.scale input:focus-visible+span{outline:3px solid var(--amber)}
-.q{margin:14px 0}.q>div:first-child{margin-bottom:6px}
-#dial{display:block;margin:0 auto;max-width:280px;width:100%}
-.legend{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--muted);flex-wrap:wrap}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.breath{width:140px;height:140px;border-radius:50%;margin:16px auto;background:var(--amber-soft);border:3px solid var(--amber);display:flex;align-items:center;justify-content:center;font-weight:700;transition:transform 4s ease-in-out}
-.breath.in{transform:scale(1.3)}.breath.out{transform:scale(.85);transition-duration:6s}
-@media (prefers-reduced-motion:reduce){.breath{transition:none}}
-[hidden]{display:none!important}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #090b16;
+    color: #f4f3ff;
+    min-height: 100vh;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: #101321;
+    border-right: 1px solid #25283c;
+    padding: 30px 20px;
+    position: fixed;
+    height: 100vh;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    color: #b69aff;
+    margin-bottom: 45px;
+}
+
+.logo span {
+    color: white;
+}
+
+.nav-title {
+    color: #777d96;
+    font-size: 11px;
+    margin: 25px 10px 12px;
+    letter-spacing: 2px;
+}
+
+.nav-item {
+    display: block;
+    padding: 13px;
+    color: #a8abc1;
+    text-decoration: none;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.nav-item:hover, .nav-item.active {
+    background: #28223e;
+    color: #c4a8ff;
+}
+
+.main {
+    margin-left: 245px;
+    padding: 35px;
+    width: calc(100% - 245px);
+    max-width: 1600px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 15px;
+}
+
+.topbar h1 {
+    font-size: 25px;
+}
+
+.topbar p {
+    color: #858aa3;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+.profile {
+    background: #1a1d30;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #35255c, #202d56);
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #d0c9e9;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.hero .moon {
+    position: absolute;
+    right: 35px;
+    top: 20px;
+    font-size: 65px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: #141827;
+    border: 1px solid #272b40;
+    border-radius: 16px;
+    padding: 22px;
+}
+
+.card-label {
+    color: #969bb3;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.card small {
+    color: #a99aff;
+    font-size: 11px;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.section-title {
+    font-size: 17px;
+    margin-bottom: 22px;
+}
+
+.chart-container {
+    height: 240px;
+}
+
+label {
+    display: block;
+    color: #aeb2c9;
+    font-size: 12px;
+    margin: 14px 0 7px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    background: #0c1020;
+    color: white;
+    border: 1px solid #30354c;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #a98aff;
+}
+
+.btn {
+    background: #a78bfa;
+    color: #100c1d;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 9px;
+    margin-top: 15px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn:hover {
+    background: #c4afff;
+    transform: translateY(-2px);
+}
+
+.result {
+    background: #20213b;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    color: #c8b7ff;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#chatMessages {
+    height: 220px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+}
+
+.message {
+    background: #25243c;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.message.user {
+    background: #3c3060;
+    text-align: right;
+}
+
+.reminder-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #292d40;
+    font-size: 13px;
+    gap: 10px;
+}
+
+.reminder-item span {
+    color: #aaa1c8;
+}
+
+footer {
+    color: #747991;
+    font-size: 11px;
+    text-align: center;
+    padding: 25px;
+}
+
+@media(max-width: 1000px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .content-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 15px;
+        border-right: none;
+        border-bottom: 1px solid #25283c;
+    }
+    .logo { margin-bottom: 12px; }
+    .nav-title { display: none; }
+    .nav-item {
+        display: inline-block;
+        padding: 9px;
+        font-size: 11px;
+    }
+    .layout { display: block; }
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px 14px;
+    }
+    .topbar h1 { font-size: 20px; }
+    .profile { display: none; }
+    .hero .moon { font-size: 40px; right: 15px; }
+    .hero h2 { font-size: 19px; }
+    .grid { gap: 10px; }
+    .card { padding: 15px; }
+    .card h2 { font-size: 20px; }
+}
 </style>
 </head>
+
 <body>
-<main>
-<h1>Nightshift Companion</h1>
-<p class="muted">Sleep and recovery planning built around your shift, not a 9-to-5 day. Prototype: not medical advice.</p>
 
-<section id="tab-plan">
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">☾ Nightshift<span> Companion</span></div>
+
+    <div class="nav-title">MENU</div>
+    <a class="nav-item active" href="#dashboard" onclick="showPage('dashboard',this)">◈ Dashboard</a>
+    <a class="nav-item" href="#planner" onclick="showPage('planner',this)">◷ Sleep Planner</a>
+    <a class="nav-item" href="#analytics" onclick="showPage('analytics',this)">▥ Analytics</a>
+    <a class="nav-item" href="#assistant" onclick="showPage('assistant',this)">✧ AI Assistant</a>
+    <a class="nav-item" href="#reminders" onclick="showPage('reminders',this)">♧ Reminders</a>
+
+    <div class="nav-title">WELLNESS</div>
+    <a class="nav-item" href="#tips" onclick="showPage('tips',this)">♡ Sleep Tips</a>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1 id="pageHeading">Good evening ✨</h1>
+        <p>Your sleep health, one night at a time.</p>
+    </div>
+    <div class="profile">🌙 My Sleep Space</div>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page">
+
+<div class="hero">
+    <div class="moon">🌙</div>
+    <h2>Rest better. Live brighter.</h2>
+    <p>Your schedule may change, but your health matters every day.<br>
+    Let's create a sleep routine that works around your shifts.</p>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <div class="card-label">Last Sleep Duration</div>
+        <h2 id="dashDuration">--</h2>
+        <small>Hours and minutes</small>
+    </div>
+    <div class="card">
+        <div class="card-label">Sleep Goal</div>
+        <h2>8 Hours</h2>
+        <small>Suggested adult target</small>
+    </div>
+    <div class="card">
+        <div class="card-label">Work Shift</div>
+        <h2 id="dashShift">Not set</h2>
+        <small>Personal schedule</small>
+    </div>
+    <div class="card">
+        <div class="card-label">Reminders</div>
+        <h2 id="dashReminders">0</h2>
+        <small>Saved reminders</small>
+    </div>
+</div>
+
+<div class="content-grid">
+    <div class="card">
+        <h3 class="section-title">Weekly Sleep Overview</h3>
+        <div class="chart-container">
+            <canvas id="sleepChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 class="section-title">Your Sleep Snapshot</h3>
+        <p style="color:#999db5;font-size:13px;line-height:2">
+            Consistent sleep and wake times can support your body clock.
+            Plan your rest around your working hours and try to maintain a
+            comfortable, dark and quiet sleeping environment.
+        </p>
+        <div class="result">✨ Small improvements every day make a difference.</div>
+    </div>
+</div>
+</section>
+
+<!-- PLANNER -->
+<section id="planner" class="page hidden">
 <div class="card">
-<div class="row"><div><label for="ss">Shift starts</label><input id="ss" type="time" value="22:00"></div>
-<div><label for="se">Shift ends</label><input id="se" type="time" value="07:00"></div></div>
-<div class="row"><div><label for="cm">Commute home (min)</label><input id="cm" type="number" min="0" max="180" value="45"></div>
-<div><label for="sl">Sleep goal (hours)</label><input id="sl" type="number" min="5" max="10" step="0.5" value="7.5"></div></div>
-<button class="primary" id="mk">Build my day plan</button>
-</div>
-<div id="planOut" hidden>
-<div class="card"><svg id="dial" viewBox="0 0 220 220" role="img" aria-label="24-hour dial showing shift and sleep"></svg>
-<div class="legend"><span><i style="background:var(--shift)"></i>Shift</span><span><i style="background:var(--amber)"></i>Sleep</span></div></div>
-<div id="warn"></div>
-<div class="card"><ul class="tl" id="tl"></ul></div>
+    <h3 class="section-title">◷ Smart Shift Sleep Planner</h3>
+
+    <label>Work Shift</label>
+    <select id="shift">
+        <option value="Morning">Morning Shift</option>
+        <option value="Evening">Evening Shift</option>
+        <option value="Night">Night Shift</option>
+        <option value="Rotating">Rotating Shift</option>
+    </select>
+
+    <label>Work Start Time</label>
+    <input type="time" id="workStart" value="22:00">
+
+    <label>Work End Time</label>
+    <input type="time" id="workEnd" value="06:00">
+
+    <label>Preferred Sleep Duration (hours)</label>
+    <select id="sleepGoal">
+        <option value="7">7 hours</option>
+        <option value="8" selected>8 hours</option>
+        <option value="9">9 hours</option>
+    </select>
+
+    <label>Target wake-up time</label>
+    <input type="time" id="wakeTime" value="14:00">
+
+    <button class="btn" onclick="generatePlan()">Generate My Sleep Plan</button>
+
+    <div id="planResult" class="result hidden"></div>
 </div>
 </section>
 
-<section id="tab-check" hidden>
+<!-- ANALYTICS -->
+<section id="analytics" class="page hidden">
 <div class="card">
-<h2 style="margin-top:0">Daily check-in</h2>
-<p class="muted">Takes under a minute. Stays on this device.</p>
-<label for="hrs">Hours slept in your last sleep</label>
-<input id="hrs" type="number" min="0" max="14" step="0.5" value="6">
-<div class="q"><div>How sleepy do you feel right now?</div><div class="scale" id="sc-sleepy"></div></div>
-<div class="q"><div>How is your mood today?</div><div class="scale" id="sc-mood"></div></div>
-<div class="q"><div>I feel physically exhausted after work.</div><div class="scale" id="sc-b1"></div></div>
-<div class="q"><div>I feel emotionally drained by my work.</div><div class="scale" id="sc-b2"></div></div>
-<div class="q"><div>I dread going to my next shift.</div><div class="scale" id="sc-b3"></div></div>
-<div class="q"><div>Have you had thoughts of harming yourself, or that life is not worth living?</div><div class="scale" id="sc-risk"></div></div>
-<button class="primary" id="save">Save check-in</button>
-<div id="saveOut"></div>
+    <h3 class="section-title">▥ Sleep Analytics</h3>
+    <p style="color:#999db5;font-size:13px;margin-bottom:15px">
+        Record your sleep duration to build your sleep history.
+    </p>
+
+    <label>Sleep duration (hours)</label>
+    <input type="number" id="sleepHours" min="0" max="24" step="0.5" placeholder="Example: 7.5">
+
+    <button class="btn" onclick="saveSleep()">Save Sleep Record</button>
+
+    <div id="analyticsResult" class="result hidden"></div>
+</div>
+
+<div class="card" style="margin-top:20px">
+    <h3 class="section-title">Sleep History</h3>
+    <div class="chart-container">
+        <canvas id="historyChart"></canvas>
+    </div>
 </div>
 </section>
 
-<section id="tab-prog" hidden>
-<div class="card"><h2 style="margin-top:0">Your last 7 check-ins</h2><div id="chart"></div><div id="stats"></div></div>
-<div class="card"><button class="ghost" id="clr">Clear my data</button> <span class="muted" id="clrMsg"></span></div>
+<!-- ASSISTANT -->
+<section id="assistant" class="page hidden">
+<div class="card">
+    <h3 class="section-title">✧ Nightshift AI Assistant</h3>
+    <p style="font-size:13px;color:#999db5;margin-bottom:20px">
+        Ask questions about sleep routines, shift work and healthy habits.
+    </p>
+
+    <div id="chatMessages">
+        <div class="message">Hello! 🌙 I'm your sleep companion. How can I help you today?</div>
+    </div>
+
+    <input id="chatInput" placeholder="Ask me something..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="btn" onclick="sendMessage()">Send Message ↗</button>
+
+    <p style="color:#777d96;font-size:11px;margin-top:12px">
+        Prototype assistant: replies are generated from predefined sleep guidance, not a live AI model.
+    </p>
+</div>
 </section>
 
-<section id="tab-help" hidden>
-<div class="crisis"><b>If you are in danger or thinking of ending your life, reach out now.</b>
-<p style="margin:8px 0 0">Emergency: <a href="tel:112">112</a><br>Tele-MANAS (free mental health support, India): <a href="tel:14416">14416</a><br>Tell someone near you, or go to the nearest hospital.</p></div>
-<p class="muted">Please confirm these numbers locally before you rely on them in a real deployment.</p>
-<div class="card"><h2 style="margin-top:0">Decompress after a hard call</h2>
-<p class="muted">Breathe in for 4 seconds, out for 6. Do 5 rounds.</p>
-<div class="breath" id="br" aria-live="polite">Ready</div>
-<div style="text-align:center"><button class="primary" id="bb" style="margin-top:0">Start</button></div></div>
+<!-- REMINDERS -->
+<section id="reminders" class="page hidden">
+<div class="card">
+    <h3 class="section-title">♧ Sleep Reminders</h3>
+
+    <label>Reminder Name</label>
+    <input type="text" id="reminderName" placeholder="Example: Time to sleep">
+
+    <label>Reminder Time</label>
+    <input type="time" id="reminderTime">
+
+    <button class="btn" onclick="addReminder()">+ Add Reminder</button>
+
+    <div id="reminderList" style="margin-top:20px"></div>
+</div>
 </section>
+
+<!-- TIPS -->
+<section id="tips" class="page hidden">
+<div class="card">
+    <h3 class="section-title">♡ Sleep Wellness Tips</h3>
+    <div class="reminder-item">🌙 Maintain a consistent sleep schedule.</div>
+    <div class="reminder-item">📵 Reduce screen exposure before bedtime.</div>
+    <div class="reminder-item">☕ Avoid caffeine close to your sleep time.</div>
+    <div class="reminder-item">🌑 Keep your sleeping room dark and quiet.</div>
+    <div class="reminder-item">🧘 Try a relaxing wind-down routine.</div>
+    <div class="reminder-item">💧 Stay hydrated throughout the day.</div>
+    <div class="result">Adults generally need at least 7 hours of sleep regularly. Individual needs can vary.</div>
+</div>
+</section>
+
+<footer>Nightshift Companion © 2026 | Rest better. Live brighter. ✨</footer>
+
 </main>
-
-<nav role="tablist" aria-label="Sections">
-<button role="tab" aria-selected="true" data-t="plan">Plan</button>
-<button role="tab" aria-selected="false" data-t="check">Check-in</button>
-<button role="tab" aria-selected="false" data-t="prog">Progress</button>
-<button role="tab" aria-selected="false" data-t="help">Help</button>
-</nav>
+</div>
 
 <script>
-(function(){
-var $=function(id){return document.getElementById(id)};
-var KEY="nsc:entries";
-function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):[]}catch(e){return[]}}
-function store(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+// PAGE NAVIGATION
+function showPage(page, element) {
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    document.getElementById(page).classList.remove('hidden');
 
-/* ---------- tabs (hash-routed) ---------- */
-var tabs=["plan","check","prog","help"];
-function show(t){if(tabs.indexOf(t)<0)t="plan";
-tabs.forEach(function(x){$("tab-"+x).hidden=x!==t});
-document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===t)});
-if(t==="prog")renderProgress();}
-document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){location.hash=b.dataset.t}});
-window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    element.classList.add('active');
 
-/* ---------- Step 1: schedule-aware plan ---------- */
-function mins(v){var p=v.split(":");return (+p[0])*60+(+p[1])}
-function fmt(m){m=((Math.round(m)%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60,ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+(mm<10?"0":"")+mm+" "+ap}
-function pt(t,r){var a=(t/1440)*2*Math.PI-Math.PI/2;return[110+r*Math.cos(a),110+r*Math.sin(a)]}
-function arc(s,e,r,col){var d=((e-s)%1440+1440)%1440;var a=pt(s,r),b=pt(s+d,r);
-return '<path d="M'+a[0]+' '+a[1]+' A'+r+' '+r+' 0 '+(d>720?1:0)+' 1 '+b[0]+' '+b[1]+'" fill="none" stroke="'+col+'" stroke-width="16"/>'}
-function plan(){
-var S=mins($("ss").value),E=mins($("se").value),C=+$("cm").value||0,G=Math.round((+$("sl").value||7.5)*60);
-var D=((E-S)%1440+1440)%1440;
-var sleepStart=E+C+30, wake=sleepStart+G;
-var free=((S-wake)%1440+1440)%1440;
-var daylightHome=(E%1440>=300&&E%1440<=660);
-var items=[
-{t:S-120,txt:"Optional 20-minute nap. Set an alarm, do not go longer."},
-{t:S-30,txt:"Get bright light (room lights on, step outside if you can) to help you stay alert."},
-{t:S+Math.round(D/2),txt:"Main meal of the shift. Choose protein and slow carbs over sugar."},
-{t:E-360,txt:"Last caffeine for the shift. Later cups make daytime sleep lighter."},
-{t:E,txt:daylightHome?"Wear sunglasses on the way home so daylight does not wake your body clock.":"Head home and keep lights low."},
-{t:sleepStart-45,txt:"Wind down: dim lights, put the phone away, take a light snack, not a heavy meal."},
-{t:sleepStart,txt:"Sleep. Use a dark room, an eye mask or blackout curtains, earplugs, and silence notifications."},
-{t:wake,txt:"Wake up. Get light and water, then eat before you head out."}];
-items.sort(function(a,b){return(((a.t-wake)%1440+1440)%1440)-(((b.t-wake)%1440+1440)%1440)});
-$("tl").innerHTML=items.map(function(i){return"<li><b>"+fmt(i.t)+"</b><span>"+i.txt+"</span></li>"}).join("");
-var w="";
-if(free<90)w+='<div class="warn">Your plan leaves only '+Math.round(free)+' minutes between waking and your next shift. Try a shorter commute, a slightly shorter sleep, or a 90-minute-earlier bedtime on days off.</div>';
-if(D>600)w+='<div class="warn">Shifts over 10 hours raise fatigue risk. Schedule extra recovery before the next one.</div>';
-$("warn").innerHTML=w;
-var cut=E-360;
-var pc=pt(cut,86);
-$("dial").innerHTML='<circle cx="110" cy="110" r="86" fill="none" stroke="var(--line)" stroke-width="16"/>'+
-arc(S,E,86,"var(--shift)")+arc(sleepStart,wake,86,"var(--amber)")+
-'<circle cx="'+pc[0]+'" cy="'+pc[1]+'" r="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>'+
-'<text x="110" y="18" text-anchor="middle" font-size="9" fill="var(--muted)">12 AM</text>'+
-'<text x="110" y="209" text-anchor="middle" font-size="9" fill="var(--muted)">12 PM</text>'+
-'<text x="110" y="100" text-anchor="middle" font-size="11" fill="var(--muted)">Sleep window</text>'+
-'<text x="110" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">'+fmt(sleepStart)+'</text>'+
-'<text x="110" y="136" text-anchor="middle" font-size="11" fill="var(--muted)">to '+fmt(wake)+'</text>';
-$("planOut").hidden=false;
+    const headings = {
+        dashboard:'Good evening ✨',
+        planner:'Your Sleep Planner',
+        analytics:'Sleep Analytics',
+        assistant:'Your AI Companion',
+        reminders:'Your Reminders',
+        tips:'Sleep Wellness'
+    };
+
+    document.getElementById('pageHeading').textContent = headings[page];
 }
-$("mk").onclick=plan;
 
-/* ---------- Step 2: check-in with safety ---------- */
-function scale(id,labels){var h="";labels.forEach(function(l,i){h+='<label><input type="radio" name="'+id+'" value="'+i+'"><span>'+l+'</span></label>'});$("sc-"+id).innerHTML=h}
-var f4=["Never","Sometimes","Often","Always"];
-scale("sleepy",["1 Alert","2","3","4","5 Very sleepy"]);
-scale("mood",["1 Low","2","3","4","5 Good"]);
-scale("b1",f4);scale("b2",f4);scale("b3",f4);scale("risk",["No","Yes"]);
-function val(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?+e.value:null}
-var HELP='<div class="crisis"><b>Thank you for telling us. You do not have to handle this alone.</b><p style="margin:8px 0 0">Please talk to someone now: Tele-MANAS <a href="tel:14416">14416</a>, or emergency <a href="tel:112">112</a>. If you can, tell a person near you too.</p></div>';
-$("save").onclick=function(){
-var risk=val("risk"),out="";
-if(risk===null||val("sleepy")===null||val("mood")===null){$("saveOut").innerHTML='<div class="warn">Please answer every question, including the last one.</div>';return}
-var burn=(val("b1")||0)+(val("b2")||0)+(val("b3")||0);
-var e={d:new Date().toISOString().slice(0,10),sleep:+$("hrs").value,sleepy:val("sleepy")+1,mood:val("mood")+1,burn:burn,risk:risk};
-var all=load().filter(function(x){return x.d!==e.d});all.push(e);all.sort(function(a,b){return a.d<b.d?-1:1});store(all.slice(-60));
-if(risk===1)out+=HELP;
-if(burn>=6)out+='<div class="warn">Your answers point to high burnout. Consider talking to a counselor, a doctor, or someone you trust this week.</div>';
-if(e.sleep<6)out+='<div class="warn">You slept under 6 hours. Protect your next sleep window using the Plan tab.</div>';
-$("saveOut").innerHTML=out+'<p style="color:var(--ok);font-weight:700;margin-top:12px">Saved.</p>';
+// SLEEP RECORDS
+let sleepRecords = JSON.parse(localStorage.getItem('sleepRecords') || '[]');
+
+function updateSleepStats() {
+    const last = sleepRecords[sleepRecords.length - 1];
+    document.getElementById('dashDuration').textContent =
+        last ? last.hours + ' hrs' : '--';
+
+    if(historyChart) {
+        historyChart.data.labels = sleepRecords.map(r => r.date);
+        historyChart.data.datasets[0].data = sleepRecords.map(r => r.hours);
+        historyChart.update();
+    }
+}
+
+function saveSleep() {
+    const hours = Number(document.getElementById('sleepHours').value);
+
+    if(!Number.isFinite(hours) || hours <= 0 || hours > 24) {
+        alert('Enter a valid sleep duration between 0 and 24 hours.');
+        return;
+    }
+
+    sleepRecords.push({
+        hours:hours,
+        date:new Date().toLocaleDateString()
+    });
+
+    sleepRecords = sleepRecords.slice(-7);
+    localStorage.setItem('sleepRecords', JSON.stringify(sleepRecords));
+
+    document.getElementById('analyticsResult').classList.remove('hidden');
+    document.getElementById('analyticsResult').textContent =
+        'Your sleep record of ' + hours + ' hours has been saved!';
+
+    updateSleepStats();
+}
+
+// SHIFT PLANNER
+function generatePlan() {
+    const goal = Number(document.getElementById('sleepGoal').value);
+    const wake = document.getElementById('wakeTime').value;
+    const shift = document.getElementById('shift').value;
+    const start = document.getElementById('workStart').value;
+    const end = document.getElementById('workEnd').value;
+
+    if(!wake || !start || !end) {
+        alert('Please fill all time fields.');
+        return;
+    }
+
+    const [h,m] = wake.split(':').map(Number);
+    const total = (h * 60 + m - goal * 60 + 1440) % 1440;
+    const sleepStart = String(Math.floor(total/60)).padStart(2,'0') +
+                       ':' + String(total%60).padStart(2,'0');
+
+    const result = document.getElementById('planResult');
+    result.classList.remove('hidden');
+    result.innerHTML = `
+        <strong>🌙 Your Suggested Sleep Schedule</strong><br><br>
+        Work Shift: ${shift}<br>
+        Work: ${start} – ${end}<br>
+        Suggested bedtime: ${sleepStart}<br>
+        Target wake-up: ${wake}<br>
+        Sleep goal: ${goal} hours<br><br>
+        ✨ Try to maintain this routine consistently.
+    `;
+
+    document.getElementById('dashShift').textContent = shift;
+}
+
+// REMINDERS
+let reminders = JSON.parse(localStorage.getItem('reminders') || '[]');
+
+function renderReminders() {
+    const list = document.getElementById('reminderList');
+    list.innerHTML = '';
+
+    reminders.forEach((r,i) => {
+        const div = document.createElement('div');
+        div.className = 'reminder-item';
+
+        const info = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = r.name;
+        const time = document.createElement('span');
+        time.textContent = ' · ' + r.time;
+        info.append(name,time);
+
+        const del = document.createElement('button');
+        del.className = 'btn';
+        del.style.marginTop = '0';
+        del.textContent = 'Delete';
+        del.onclick = () => {
+            reminders.splice(i,1);
+            saveReminders();
+        };
+
+        div.append(info,del);
+        list.appendChild(div);
+    });
+
+    document.getElementById('dashReminders').textContent = reminders.length;
+}
+
+function addReminder() {
+    const name = document.getElementById('reminderName').value.trim();
+    const time = document.getElementById('reminderTime').value;
+
+    if(!name || !time) {
+        alert('Enter reminder name and time.');
+        return;
+    }
+
+    reminders.push({name,time});
+    saveReminders();
+
+    document.getElementById('reminderName').value = '';
+    document.getElementById('reminderTime').value = '';
+}
+
+function saveReminders() {
+    localStorage.setItem('reminders',JSON.stringify(reminders));
+    renderReminders();
+}
+
+// PROTOTYPE SLEEP ASSISTANT
+function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const question = input.value.trim();
+
+    if(!question) return;
+
+    const chat = document.getElementById('chatMessages');
+
+    const user = document.createElement('div');
+    user.className = 'message user';
+    user.textContent = question;
+    chat.appendChild(user);
+
+    const q = question.toLowerCase();
+    let answer = 'Try maintaining a regular sleep schedule, creating a relaxing bedtime routine and keeping your sleeping environment comfortable.';
+
+    if(q.includes('caffeine') || q.includes('coffee')) {
+        answer = 'Caffeine can interfere with sleep. Try avoiding it for several hours before your planned bedtime.';
+    } else if(q.includes('night shift') || q.includes('shift')) {
+        answer = 'After a night shift, try going to sleep soon after returning home. Keep your room dark, quiet and cool.';
+    } else if(q.includes('hours') || q.includes('sleep')) {
+        answer = 'Most adults need at least 7 hours of sleep regularly. Try planning 7–9 hours of sleep around your shift.';
+    } else if(q.includes('stress') || q.includes('relax')) {
+        answer = 'Try slow breathing, gentle stretching or meditation before bed to help you relax.';
+    }
+
+    const reply = document.createElement('div');
+    reply.className = 'message';
+    reply.textContent = '🌙 ' + answer;
+
+    setTimeout(() => {
+        chat.appendChild(reply);
+        chat.scrollTop = chat.scrollHeight;
+    },300);
+
+    input.value = '';
+}
+
+// CHARTS
+let historyChart = null;
+
+const chartOptions = {
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+        legend:{labels:{color:'#b6b9ce'}}
+    },
+    scales:{
+        x:{ticks:{color:'#999db5'},grid:{color:'#25283c'}},
+        y:{ticks:{color:'#999db5'},grid:{color:'#25283c'},beginAtZero:true}
+    }
 };
 
-/* ---------- Step 3: progress ---------- */
-function renderProgress(){
-var d=load().slice(-7);
-if(!d.length){$("chart").innerHTML='<p class="muted">No check-ins yet. Save one in the Check-in tab.</p>';$("stats").innerHTML="";return}
-var W=300,H=130,bw=W/7,max=10,h="";
-d.forEach(function(x,i){var bh=Math.min(x.sleep,max)/max*H,col=x.sleep>=7?"var(--ok)":(x.sleep>=6?"var(--amber)":"var(--danger)");
-h+='<rect x="'+(i*bw+8)+'" y="'+(H-bh+10)+'" width="'+(bw-16)+'" height="'+bh+'" rx="3" fill="'+col+'"/><text x="'+(i*bw+bw/2)+'" y="'+(H+24)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+x.d.slice(5)+'</text><text x="'+(i*bw+bw/2)+'" y="'+(H-bh+6)+'" text-anchor="middle" font-size="10" fill="var(--ink)">'+x.sleep+'</text>'});
-h+='<line x1="0" x2="'+W+'" y1="'+(H-7/max*H+10)+'" y2="'+(H-7/max*H+10)+'" stroke="var(--muted)" stroke-dasharray="3 3"/>';
-$("chart").innerHTML='<svg viewBox="0 0 '+W+' '+(H+32)+'" role="img" aria-label="Hours slept per check-in" style="width:100%">'+h+'</svg><p class="muted">Dashed line marks 7 hours.</p>';
-var avg=function(k){return(d.reduce(function(s,x){return s+x[k]},0)/d.length).toFixed(1)};
-$("stats").innerHTML='<p>Average sleep: <b>'+avg("sleep")+' h</b>. Average mood: <b>'+avg("mood")+'/5</b>. Average burnout score: <b>'+avg("burn")+'/9</b>.</p>';
-}
-var armed=false;
-$("clr").onclick=function(){if(!armed){armed=true;$("clrMsg").textContent="Tap again to delete all saved check-ins.";return}
-armed=false;store([]);$("clrMsg").textContent="Data cleared.";renderProgress()};
+new Chart(document.getElementById('sleepChart'),{
+    type:'bar',
+    data:{
+        labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets:[{
+            label:'Sleep Hours',
+            data:[7,6,8,7.5,6.5,8,7],
+            backgroundColor:'#a78bfa',
+            borderRadius:7
+        }]
+    },
+    options:chartOptions
+});
 
-/* ---------- Step 4: breathing ---------- */
-var bt=null;
-function stopB(msg){clearTimeout(bt);bt=null;$("br").className="breath";$("br").textContent=msg;$("bb").textContent="Start"}
-$("bb").onclick=function(){
-if(bt){stopB("Ready");return}
-var round=0,inhale=true;$("bb").textContent="Stop";
-function tick(){
-if(round>=5){stopB("Done");return}
-var br=$("br");
-if(inhale){br.className="breath in";br.textContent="Breathe in";bt=setTimeout(tick,4000)}
-else{br.className="breath out";br.textContent="Breathe out";round++;bt=setTimeout(tick,6000)}
-inhale=!inhale}
-tick()};
-show(location.hash.slice(1));
-})();
+historyChart = new Chart(document.getElementById('historyChart'),{
+    type:'line',
+    data:{
+        labels:[],
+        datasets:[{
+            label:'Sleep Hours',
+            data:[],
+            borderColor:'#b69aff',
+            backgroundColor:'rgba(182,154,255,.15)',
+            fill:true,
+            tension:.4
+        }]
+    },
+    options:chartOptions
+});
+
+updateSleepStats();
+renderReminders();
 </script>
+
 </body>
 </html>
